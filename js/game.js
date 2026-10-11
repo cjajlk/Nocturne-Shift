@@ -167,7 +167,7 @@
   let sceneActive = false;
   let cjFrameTime = null;
   window.getGameState = () => ({
-    running: sceneActive && !gameOver && !rushExpired,
+    running: window.CJajlkAccount?.isIdentityReady?.() !== false && sceneActive && !gameOver && !rushExpired,
     // Line resolution remains active play for CJ, even though input awaits spawn.
     paused: sceneActive && !gameOver && (landscapeSuspended || document.hidden || !document.hasFocus())
   });

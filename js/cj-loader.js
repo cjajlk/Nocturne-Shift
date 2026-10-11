@@ -4,8 +4,8 @@
   window.__nocturneCJLoading = true;
   const account = document.createElement("script");
   account.src = "https://cjajlk.github.io/cjajlkGames-V2-test/core/cjAccount.js";
-  // Reuse an existing central account; never create a wallet from this game.
-  account.dataset.readonly = "true";
+  // Initialize the same universal account before starting the shared engine.
+  account.dataset.universal = "true";
   account.async = true;
   function loadEngine() {
     const engine = document.createElement("script");
@@ -13,7 +13,9 @@
     engine.async = true;
     document.head.appendChild(engine);
   }
-  account.onload = () => {
+  account.onload = async () => {
+    const ready = await window.CJajlkAccount?.ready;
+    if (ready && !ready.ok) return;
     window.dispatchEvent(new Event("nocturne:cj-account-ready"));
     loadEngine();
   };
