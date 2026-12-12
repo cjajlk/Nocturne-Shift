@@ -823,8 +823,11 @@
   function onTouchStart(event) {
     if (!isPlayable()) return;
     event.preventDefault();
-    const point = event.touches[0];
+    if (touch) return;
+    const point = event.changedTouches[0];
+    if (!point) return;
     touch = {
+      identifier: point.identifier,
       startX: point.clientX,
       startY: point.clientY,
       lastX: point.clientX,
@@ -836,7 +839,8 @@
   function onTouchMove(event) {
     if (!touch || !isPlayable()) return;
     event.preventDefault();
-    const point = event.touches[0];
+    const point = Array.from(event.touches).find(point => point.identifier === touch.identifier);
+    if (!point) return;
     const dx = point.clientX - touch.lastX;
     const dy = point.clientY - touch.lastY;
     const threshold = Math.max(20, touchSurface.clientWidth / 12);
@@ -856,7 +860,8 @@
       return;
     }
     event.preventDefault();
-    const changed = event.changedTouches[0];
+    const changed = Array.from(event.changedTouches).find(point => point.identifier === touch.identifier);
+    if (!changed) return;
     const totalX = changed.clientX - touch.startX;
     const totalY = changed.clientY - touch.startY;
     const elapsed = performance.now() - touch.startedAt;
@@ -874,7 +879,9 @@
   touchSurface.addEventListener("touchstart", onTouchStart, { passive: false });
   touchSurface.addEventListener("touchmove", onTouchMove, { passive: false });
   touchSurface.addEventListener("touchend", onTouchEnd, { passive: false });
-  touchSurface.addEventListener("touchcancel", () => { touch = null; }, { passive: true });
+  touchSurface.addEventListener("touchcancel", event => {
+    if (touch && Array.from(event.changedTouches).some(point => point.identifier === touch.identifier)) touch = null;
+  }, { passive: true });
   eclipseButton.addEventListener("click", activateEclipse);
   window.addEventListener("resize", checkOrientation);
   window.addEventListener("orientationchange", checkOrientation);

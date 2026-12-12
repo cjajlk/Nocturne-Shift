@@ -89,3 +89,28 @@ h.e('endGame()');h.nodes.mainMenuButton.click();h.nodes.infiniteButton.click();h
 const tickStart=h.ticks.length;h.frame();h.frame();assert.ok(h.ticks.length>tickStart);assert.ok(h.ticks.every(t=>t[1]==='shift'));
 restored=harness(h.storage);assert.equal(restored.c.NocturneProfile.stats().bestScore,1234);assert.equal(restored.c.NocturneProfile.stats().rushBestScore,100);
 console.log('PASS Rush: selection, persistence, 180 s, Eclipse, suspension, input deadline, pending resolution, early top-out, replay, separate records, combo, fragment, shared CJ, single RAF; Infini 900 ms and no timer.');
+
+// A second finger on the board must not reset or complete the first finger's gesture.
+h=harness();
+h.nodes.playButton.click();
+const surface=h.nodes.touchSurface;
+surface.clientWidth=240;
+const point=(identifier,clientX,clientY)=>({identifier,clientX,clientY});
+const gesture=(type,touches,changedTouches)=>surface[type]({touches,changedTouches,preventDefault(){}});
+const finger=point(0,100,100), extra=point(1,100,205);
+const original=h.e('active');
+gesture('touchstart',[finger],[finger]);
+gesture('touchstart',[finger,extra],[extra]);
+gesture('touchend',[finger],[extra]);
+assert.equal(h.e('active'),original,'Lifting a second finger must not hard-drop the active piece');
+assert.equal(h.e('touch.identifier'),0);
+gesture('touchmove',[extra,point(0,124,100)],[point(0,124,100)]);
+assert.equal(h.e('active.x'),4);
+gesture('touchcancel',[point(0,124,100)],[extra]);
+assert.equal(h.e('touch.identifier'),0);
+gesture('touchend',[],[point(0,124,100)]);
+assert.equal(h.e('touch'),null);
+gesture('touchstart',[finger],[finger]);
+gesture('touchcancel',[],[finger]);
+assert.equal(h.e('touch'),null);
+console.log('PASS Touch: second finger cannot drop or cancel the first; first finger keeps control.');

@@ -14,9 +14,10 @@
 .app-screen {
   width: min(100%, 56.25dvh); height: 100dvh; margin: 0 auto;
   padding: max(24px, env(safe-area-inset-top)) 22px max(18px, env(safe-area-inset-bottom));
-  display: flex; flex-direction: column; justify-content: center; gap: 14px;
+  display: flex; flex-direction: column; justify-content: safe center; gap: 14px;
   overflow-y: auto; touch-action: pan-y; animation: screen-in 180ms ease-out;
 }
+.app-screen > * { flex-shrink: 0; }
 .app-screen header { margin-bottom: 10px; }
 .app-screen header .screen-intro { margin-top: 12px; }
 [data-screen] h1[tabindex="-1"], [data-screen] h2[tabindex="-1"] { outline: none; }
@@ -70,7 +71,6 @@ body {
 
 body {
   min-height: 100dvh;
-  touch-action: none;
   -webkit-user-select: none;
   user-select: none;
   background:
@@ -167,6 +167,7 @@ h1 {
 .eclipse-button:focus-visible { outline: 2px solid #c4f3ff; outline-offset: 3px; }
 
 .board-wrap {
+  touch-action: none;
   width: 100%;
   aspect-ratio: 1 / 2;
   max-height: calc(100dvh - 188px);
@@ -238,7 +239,10 @@ h1 {
   inset: 0;
   z-index: 20;
   display: grid;
-  place-items: center;
+  align-items: safe center;
+  justify-items: center;
+  overflow-y: auto;
+  touch-action: pan-y;
   padding: 24px;
   background: rgba(4, 5, 16, 0.94);
 }
